@@ -46,5 +46,3 @@ I'll only report results I've actually seen.
 
 I remove secrets, private IPs, machine IDs and raw logs before pushing anything here.
 ```
-
-I left out your local folder path, as it shows your username. I also wrote "I built this lab" in the opening; change it to "I'm building" if it's still in progress, which the rest suggests. No rewrite can guarantee passing an AI detector, but adding a line or two about why you started it, or something that broke along the way, will make it sound most like you.
