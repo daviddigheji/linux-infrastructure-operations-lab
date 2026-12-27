@@ -1,41 +1,50 @@
+```markdown
 # Linux Infrastructure Operations & Incident Response Lab
 
-## Project
+## About
 
-This project is designed to demonstrate Linux infrastructure operations in a virtual lab. I use VMware Fusion as the hypervisor, with two Linux distributions installed: Ubuntu and CentOS Stream 9.
+I built this lab to practise running Linux infrastructure. It runs on VMware Fusion with two virtual machines, Ubuntu and CentOS Stream 9.
 
-**Plain-language idea:** I plan to build a Linux service that runs safely. The project will help me practise troubleshooting realistic faults, use scripting and automation to reduce repetitive work, and keep evidence of how I investigate and fix problems.
+The goal is to run a Linux service safely, then use it to practise fixing realistic faults, automate repetitive jobs and keep a record of how I investigate problems.
 
-**Technical idea:** I plan to run a Python web service on Ubuntu, with NGINX configured as a reverse proxy in front of it. I will use `systemd` to manage the Python service, Bash for checks and backup tasks, and Ansible to repeat the setup. I will add logging, monitoring, backup and restore checks, and incident reports. After the Ubuntu setup works, I plan to repeat the service setup and selected Linux tasks on CentOS Stream 9.
+I'm planning a Python web service on Ubuntu with NGINX in front of it as a reverse proxy. `systemd` will manage the service, Bash will handle checks and backups, and Ansible will make the setup repeatable. I'll also add logging, monitoring, restore tests and incident reports. Once it works on Ubuntu, I'll repeat the setup and some of the Linux tasks on CentOS.
 
-## Lab design
+## Lab setup
 
-- **Mac:** The Git repository and project documentation live here: `/Users/david/projects/linux-infrastructure-operations-lab`.
-- **VMware Fusion:** Runs the Linux virtual machines.
-- **Ubuntu 24.04.5 LTS VM:** Main build and test server.
-- **CentOS Stream 9 VM:** Later compatibility extension.
-- **GitHub:** I plan to add a remote copy later. I will remove secrets, private IPs, machine IDs and raw logs before publishing.
+- **Mac:** holds the Git repository and documentation
+- **VMware Fusion:** runs the virtual machines
+- **Ubuntu 24.04.5 LTS:** main build and test server
+- **CentOS Stream 9:** used later to check compatibility
 
-The NGINX service I have already checked was present before this project. I will document it as the starting baseline, not claim that this project installed it.
+NGINX was already installed on the server before I started, so I've recorded it as the starting point rather than part of this project.
 
-## Planned project components
+## What I plan to build
 
-- **Small web service:** A Python service running under a dedicated, non-root Linux account, with a health endpoint.
-- **NGINX:** Configured as a reverse proxy in front of the Python service.
-- **Bash scripts:** Check disk usage and service health; back up application data and verify that it can be restored.
-- **Account scripts:** Add local test users and lock lab accounts during offboarding. Preserve the user’s home directory.
-- **Ansible:** Repeat the Linux setup reliably. Start with Ubuntu, then account for Ubuntu’s `apt` and CentOS’s `dnf`.
-- **Monitoring and logs:** Use `systemd`, `journalctl`, NGINX logs and a lightweight health check. Keep the first version lightweight because the Ubuntu VM has 2 vCPUs and 3.8 GiB RAM.
-- **Incident drills:** Practise service failure, invalid NGINX configuration, permission errors, disk pressure, DNS or network problems, and backup recovery.
+- **Web service:** a small Python app with a health endpoint, running under its own non-root account
+- **Reverse proxy:** NGINX in front of the app
+- **Bash scripts:** disk usage and service health checks, plus backups with restore testing
+- **Account scripts:** add local test users, and lock lab accounts at offboarding while keeping their home directories
+- **Ansible:** repeatable setup, starting with Ubuntu (`apt`) and then CentOS (`dnf`)
+- **Monitoring and logs:** `systemd`, `journalctl`, NGINX logs and a simple health check, kept light because the Ubuntu VM has 2 vCPUs and 3.8 GiB of RAM
+- **Incident drills:** service failures, broken NGINX config, permission errors, full disks, DNS or network faults, and recovery from backup
 
-## What proves each part works
+## How I'll check it works
 
-I will use observed results rather than inventing claims:
+I'll only report results I've actually seen.
 
-- `nginx -t` confirms that the NGINX configuration syntax is valid.
-- `systemctl is-active` checks whether a service is running.
-- `curl` to the application’s health endpoint checks that the application responds.
-- A disk test checks that the script reports when usage reaches its configured threshold.
-- A restore test checks that restored data matches the backup.
-- User-management checks confirm that a test account was created or locked as intended.
-- Running the Ansible playbook twice checks whether the second run leaves the system unchanged.
+| Check | What it shows |
+|---|---|
+| `nginx -t` | The NGINX config syntax is valid |
+| `systemctl is-active` | The service is running |
+| `curl` on the health endpoint | The app is responding |
+| Disk test | The script warns at the set threshold |
+| Restore test | Restored data matches the backup |
+| User checks | Test accounts were created or locked correctly |
+| Running the Ansible playbook twice | The second run changes nothing |
+
+## Publishing note
+
+I remove secrets, private IPs, machine IDs and raw logs before pushing anything here.
+```
+
+I left out your local folder path, as it shows your username. I also wrote "I built this lab" in the opening; change it to "I'm building" if it's still in progress, which the rest suggests. No rewrite can guarantee passing an AI detector, but adding a line or two about why you started it, or something that broke along the way, will make it sound most like you.
