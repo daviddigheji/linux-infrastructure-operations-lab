@@ -1,48 +1,43 @@
-```markdown
 # Linux Infrastructure Operations & Incident Response Lab
 
-## About
+I'm building this lab to get better at running Linux servers: finding out why things break, fixing them, securing them and automating the repetitive jobs.
 
-I built this lab to practise running Linux infrastructure. It runs on VMware Fusion with two virtual machines, Ubuntu and CentOS Stream 9.
+It runs on VMware Fusion on my Mac, which also holds the Git repository and notes. Ubuntu is my main server, and I plan to use CentOS Stream 9 to test the same tasks on a second distribution.
 
-The goal is to run a Linux service safely, then use it to practise fixing realistic faults, automate repetitive jobs and keep a record of how I investigate problems.
+**Where it's up to:** I've documented the starting setup and closed my first incident. Automation, monitoring and CentOS testing come next.
 
-I'm planning a Python web service on Ubuntu with NGINX in front of it as a reverse proxy. `systemd` will manage the service, Bash will handle checks and backups, and Ansible will make the setup repeatable. I'll also add logging, monitoring, restore tests and incident reports. Once it works on Ubuntu, I'll repeat the setup and some of the Linux tasks on CentOS.
+## Ubuntu server
 
-## Lab setup
-
-- **Mac:** holds the Git repository and documentation
-- **VMware Fusion:** runs the virtual machines
-- **Ubuntu 24.04.5 LTS:** main build and test server
-- **CentOS Stream 9:** used later to check compatibility
-
-NGINX was already installed on the server before I started, so I've recorded it as the starting point rather than part of this project.
-
-## What I plan to build
-
-- **Web service:** a small Python app with a health endpoint, running under its own non-root account
-- **Reverse proxy:** NGINX in front of the app
-- **Bash scripts:** disk usage and service health checks, plus backups with restore testing
-- **Account scripts:** add local test users, and lock lab accounts at offboarding while keeping their home directories
-- **Ansible:** repeatable setup, starting with Ubuntu (`apt`) and then CentOS (`dnf`)
-- **Monitoring and logs:** `systemd`, `journalctl`, NGINX logs and a simple health check, kept light because the Ubuntu VM has 2 vCPUs and 3.8 GiB of RAM
-- **Incident drills:** service failures, broken NGINX config, permission errors, full disks, DNS or network faults, and recovery from backup
-
-## How I'll check it works
-
-I'll only report results I've actually seen.
-
-| Check | What it shows |
+| Component | Details |
 |---|---|
-| `nginx -t` | The NGINX config syntax is valid |
-| `systemctl is-active` | The service is running |
-| `curl` on the health endpoint | The app is responding |
-| Disk test | The script warns at the set threshold |
-| Restore test | Restored data matches the backup |
-| User checks | Test accounts were created or locked correctly |
-| Running the Ansible playbook twice | The second run changes nothing |
+| OS | Ubuntu 24.04.5 LTS (x86_64) |
+| Kernel | 6.8.0-155-generic |
+| Resources | 2 vCPUs, 4 GB RAM, 40 GB disk (LVM) |
+| Network | Private VMware network, UFW firewall |
 
-## Publishing note
+NGINX was already installed before I started, so I recorded it as part of the baseline.
 
-I remove secrets, private IPs, machine IDs and raw logs before pushing anything here.
-```
+## Done so far
+
+### Environment baseline
+I recorded the server's resources, storage, network, firewall rules and running services. I also checked SSH access, listening ports and that the firewall only allows SSH from approved sources.
+
+[Read the baseline](docs/environment-baseline.md)
+
+### INC-001: Apache and NGINX fighting over port 80
+During a health check, I found that Apache2 wouldn't start. Using `systemctl`, `journalctl` and `ss`, I traced it to NGINX already listening on port 80.
+
+I kept NGINX as the web server and disabled Apache2, which wasn't needed. After a reboot, NGINX was still running and returning HTTP 200, with no failed units. Closed on 26 December 2026.
+
+[Incident report](incidents/INC-001-apache-nginx-port-conflict.md) · [Evidence](evidence/INC-001-apache-nginx-port-conflict/)
+
+## Next
+- A small Python app with a health endpoint, running as a non-root user behind NGINX
+- Bash scripts for disk checks, service checks, backups and restore tests
+- Scripts to create test accounts and lock them at offboarding
+- Ansible to repeat the setup with `apt` and `dnf`
+- Simple monitoring using `systemd`, `journalctl` and NGINX logs
+- More incident drills: bad config, permissions, storage, DNS and backup recovery
+
+## A note on publishing
+This is a personal lab, not a production system. I check files and screenshots for passwords, keys, IPs, machine IDs and sensitive logs before publishing them.
