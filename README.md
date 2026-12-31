@@ -4,7 +4,7 @@ I'm building this lab to get better at running Linux servers: finding out why th
 
 It runs on VMware Fusion on my Mac, which also holds the Git repository and notes. Ubuntu is my main server, and I plan to use CentOS Stream 9 to test the same tasks on a second distribution.
 
-**Where it's up to:** I've documented the starting setup and closed my first incident. Automation, monitoring and CentOS testing come next.
+**Where it's up to:** I've documented the starting setup and resolved two Linux incidents covering web server conflicts and locale configuration. Bash automation, monitoring and CentOS testing come next.
 
 ## Ubuntu server
 
@@ -30,6 +30,18 @@ During a health check, I found that Apache2 wouldn't start. Using `systemctl`, `
 I kept NGINX as the web server and disabled Apache2, which wasn't needed. After a reboot, NGINX was still running and returning HTTP 200, with no failed units. Closed on 26 December 2026.
 
 [Incident report](incidents/INC-001-apache-nginx-port-conflict.md) · [Evidence](evidence/INC-001-apache-nginx-port-conflict/)
+
+### INC-002: Linux Locale Configuration Failure
+
+While practising Bash scripting on my CoderCo Ubuntu server, I encountered a locale warning caused by a missing `en_US.UTF-8` locale.
+
+I identified the cause using `locale` and `locale -a`, generated the missing locale using `locale-gen`, and independently reproduced and validated the solution on my project Ubuntu server.
+
+Closed on 30 December 2026, with successful follow-up verification on 31 December 2026.
+
+[Incident report](incidents/INC-002-linux-locale-configuration.md) · [Evidence](evidence/INC-002-linux-locale-configuration/)
+
+
 
 ## Next
 - A small Python app with a health endpoint, running as a non-root user behind NGINX
